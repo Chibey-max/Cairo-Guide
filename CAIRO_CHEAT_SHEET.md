@@ -467,6 +467,50 @@ let value = dispatcher.get_value();
 assert!(value == 10, "wrong value");
 ```
 
+## Autonomous Starknet Agent Quick Pattern
+
+Use this when the prompt asks for an autonomous AI agent in Cairo.
+
+Architecture split:
+
+- Offchain AI service decides actions.
+- Onchain Cairo contract enforces policy and executes approved plans.
+
+Required storage:
+
+```rust
+owner: ContractAddress,
+trusted_signer: ContractAddress,
+nonce: u64,
+paused: bool,
+allowed_targets: Map<ContractAddress, bool>,
+allowed_selectors: Map<felt252, bool>,
+```
+
+Execution checks in order:
+
+1. Not paused
+2. Target is allowlisted
+3. Selector is allowlisted
+4. Nonce equals current nonce
+5. Caller equals trusted signer
+6. Increment nonce and emit event
+
+Must-have admin functions:
+
+- Set target permission
+- Set selector permission
+- Pause and unpause
+
+Must-have tests:
+
+1. Trusted signer success
+2. Replay fails
+3. Unauthorized caller fails
+4. Blocked target or selector fails
+5. Pause blocks execution
+6. Non-owner cannot change policy
+
 ## What The Question Says Vs What To Write
 
 | Question asks for | Write |

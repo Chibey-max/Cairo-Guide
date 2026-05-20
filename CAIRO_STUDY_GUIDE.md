@@ -1061,6 +1061,131 @@ mod template {
 }
 ```
 
+## Autonomous Starknet Agent Session
+
+This section documents a practical pattern for building an autonomous AI agent in Cairo on Starknet.
+
+### System Overview
+
+A robust agent has two layers:
+
+1. Offchain decision layer where AI plans actions.
+2. Onchain execution layer where Cairo enforces policy.
+
+Core rule: AI decides, contract enforces.
+
+### Trusted Flow
+
+1. User submits an objective.
+2. Offchain policy engine validates risk constraints.
+3. Trusted signer approves action payload.
+4. Agent contract verifies signer, nonce, and permissions.
+5. Contract executes and emits audit events.
+
+### Recommended Storage
+
+```rust
+#[storage]
+struct Storage {
+    owner: ContractAddress,
+    trusted_signer: ContractAddress,
+    nonce: u64,
+    paused: bool,
+    allowed_targets: Map<ContractAddress, bool>,
+    allowed_selectors: Map<felt252, bool>,
+    max_actions_per_tx: u32,
+}
+```
+
+### Interface Pattern
+
+```rust
+#[starknet::interface]
+trait IAutonomousAgent<TContractState> {
+    fn execute_plan(
+        ref self: TContractState,
+        plan_id: felt252,
+        nonce: u64,
+        target: ContractAddress,
+        selector: felt252,
+        calldata: Span<felt252>,
+    );
+
+    fn set_target_permission(
+        ref self: TContractState,
+        target: ContractAddress,
+        allowed: bool,
+    );
+
+    fn set_selector_permission(
+        ref self: TContractState,
+        selector: felt252,
+        allowed: bool,
+    );
+
+    fn pause(ref self: TContractState, value: bool);
+    fn get_nonce(self: @TContractState) -> u64;
+}
+```
+
+### Execution Guard Order
+
+Use this validation order in execute_plan:
+
+1. Pause check
+2. Target allowlist check
+3. Selector allowlist check
+4. Nonce equality check
+5. Trusted signer caller check
+
+Then execute, increment nonce, and emit PlanExecuted event.
+
+### Event Design
+
+```rust
+#[event]
+#[derive(Drop, starknet::Event)]
+enum Event {
+    PlanExecuted: PlanExecuted,
+    PolicyUpdated: PolicyUpdated,
+}
+
+#[derive(Drop, starknet::Event)]
+struct PlanExecuted {
+    plan_id: felt252,
+    nonce: u64,
+    target: ContractAddress,
+    selector: felt252,
+}
+```
+
+### Security Invariants
+
+- Nonce is single-use and strictly increasing.
+- Non-owner cannot update policy or pause state.
+- Blocked target or selector always fails.
+- Paused mode stops execution paths.
+
+### Starknet Foundry Test Matrix
+
+1. Trusted signer executes valid plan.
+2. Reused nonce fails.
+3. Non-trusted caller fails.
+4. Blocked target fails.
+5. Blocked selector fails.
+6. Paused contract fails.
+7. Non-owner policy update fails.
+
+### Exam Answer Blueprint
+
+1. Explain offchain and onchain split.
+2. Show secure storage model.
+3. Implement guarded execute_plan.
+4. Add admin policy functions.
+5. Add events and replay-protection tests.
+
+This format reads like Starknet agent docs and demonstrates security-first contract design.
+
 ## What To Memorize
 
 Memorize these, because they appear everywhere:
