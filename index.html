@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cairo Study Notes</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f4ee;
+        --sidebar: #fcfaf6;
+        --panel: #ffffff;
+        --ink: #1f2933;
+        --muted: #667085;
+        --line: #ded8cd;
+        --accent: #126b5d;
+        --accent-contrast: #ffffff;
+        --code: #111827;
+        --code-bg: #eef2f0;
+        --table-head: #f3efe7;
+        --shadow: rgb(31 41 51 / 0.06);
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0b1016;
+        --sidebar: #0f1720;
+        --panel: #151d27;
+        --ink: #edf2f7;
+        --muted: #a8b3c2;
+        --line: #2a3746;
+        --accent: #35c7aa;
+        --accent-contrast: #06100e;
+        --code: #070b10;
+        --code-bg: #223041;
+        --table-head: #1d2835;
+        --shadow: rgb(0 0 0 / 0.28);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        transition:
+          color 160ms ease,
+          background 160ms ease;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      aside {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 24px 18px;
+        border-right: 1px solid var(--line);
+        background: var(--sidebar);
+      }
+
+      .brand {
+        margin: 0 0 22px;
+        font-size: 22px;
+        line-height: 1.15;
+      }
+
+      .sidebar-header {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tabs {
+        display: grid;
+        gap: 8px;
+      }
+
+      button {
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        background: var(--panel);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+      }
+
+      button[aria-pressed="true"] {
+        border-color: var(--accent);
+        color: var(--accent-contrast);
+        background: var(--accent);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        width: 44px;
+        padding: 0;
+        font-size: 19px;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .theme-toggle[aria-pressed="true"] {
+        color: var(--ink);
+        background: var(--panel);
+      }
+
+      .hint {
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      main {
+        width: min(980px, 100%);
+        padding: 34px 28px 64px;
+      }
+
+      article {
+        padding: 34px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: 0 18px 40px var(--shadow);
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.2;
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 36px;
+      }
+
+      h2 {
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-size: 24px;
+      }
+
+      h3 {
+        margin-top: 28px;
+        font-size: 19px;
+      }
+
+      p,
+      li {
+        line-height: 1.65;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--table-head);
+      }
+
+      pre {
+        overflow-x: auto;
+        padding: 16px;
+        border-radius: 8px;
+        color: #f9fafb;
+        background: var(--code);
+      }
+
+      code {
+        padding: 2px 5px;
+        border-radius: 5px;
+        background: var(--code-bg);
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 0.92em;
+      }
+
+      pre code {
+        padding: 0;
+        color: inherit;
+        background: transparent;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      @media (max-width: 780px) {
+        .layout {
+          display: block;
+        }
+
+        aside {
+          position: static;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        main {
+          padding: 18px 12px 42px;
+        }
+
+        article {
+          padding: 22px 16px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <div class="sidebar-header">
+          <h1 class="brand">Cairo Study Notes</h1>
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+            aria-pressed="false"
+            title="Toggle theme"
+          >
+            ◐
+          </button>
+        </div>
+        <nav class="tabs" aria-label="Study documents">
+          <button type="button" data-file="CAIRO_STUDY_GUIDE.md" aria-pressed="true">
+            Study Guide
+          </button>
+          <button type="button" data-file="CAIRO_CHEAT_SHEET.md" aria-pressed="false">
+            Cheat Sheet
+          </button>
+        </nav>
+        <p class="hint">
+          Use the guide for explanations and the cheat sheet when you need fast
+          snippets.
+        </p>
+      </aside>
+      <main>
+        <article id="content">Loading...</article>
+      </main>
+    </div>
+
+    <script>
+      const content = document.querySelector("#content");
+      const buttons = [...document.querySelectorAll("button[data-file]")];
+      const themeToggle = document.querySelector(".theme-toggle");
+      const themeKey = "cairo-study-theme";
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.dataset.theme = isDark ? "dark" : "light";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute(
+          "aria-label",
+          isDark ? "Switch to light theme" : "Switch to dark theme",
+        );
+        themeToggle.textContent = isDark ? "☀" : "◐";
+      }
+
+      const savedTheme = localStorage.getItem(themeKey);
+      const defaultTheme =
+        savedTheme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(defaultTheme);
+
+      const escapeHtml = (value) =>
+        value
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+
+      const inline = (value) =>
+        escapeHtml(value)
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      function renderMarkdown(markdown) {
+        const lines = markdown.split(/\r?\n/);
+        const html = [];
+        let inCode = false;
+        let inUl = false;
+        let inOl = false;
+        let inTable = false;
+        let paragraph = [];
+
+        const flushParagraph = () => {
+          if (!paragraph.length) return;
+          html.push(`<p>${inline(paragraph.join(" "))}</p>`);
+          paragraph = [];
+        };
+
+        const closeLists = () => {
+          if (inUl) {
+            html.push("</ul>");
+            inUl = false;
+          }
+          if (inOl) {
+            html.push("</ol>");
+            inOl = false;
+          }
+        };
+
+        const closeTable = () => {
+          if (inTable) {
+            html.push("</tbody></table>");
+            inTable = false;
+          }
+        };
+
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+
+          if (line.startsWith("```")) {
+            flushParagraph();
+            closeLists();
+            closeTable();
+            if (inCode) {
+              html.push("</code></pre>");
+              inCode = false;
+            } else {
+              html.push("<pre><code>");
+              inCode = true;
+            }
+            continue;
+          }
+
+          if (inCode) {
+            html.push(`${escapeHtml(line)}\n`);
+            continue;
+          }
+
+          if (!line.trim()) {
+            flushParagraph();
+            closeLists();
+            closeTable();
+            continue;
+          }
+
+          if (/^\|.*\|$/.test(line.trim())) {
+            flushParagraph();
+            closeLists();
+            const cells = line
+              .trim()
+              .slice(1, -1)
+              .split("|")
+              .map((cell) => cell.trim());
+            const isDivider = cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+            if (isDivider) continue;
+            if (!inTable) {
+              html.push("<table><tbody>");
+              inTable = true;
+            }
+            const tag = html.at(-1) === "<table><tbody>" ? "th" : "td";
+            html.push(
+              `<tr>${cells.map((cell) => `<${tag}>${inline(cell)}</${tag}>`).join("")}</tr>`,
+            );
+            continue;
+          }
+
+          closeTable();
+
+          if (line.startsWith("# ")) {
+            flushParagraph();
+            closeLists();
+            html.push(`<h1>${inline(line.slice(2))}</h1>`);
+            continue;
+          }
+
+          if (line.startsWith("## ")) {
+            flushParagraph();
+            closeLists();
+            html.push(`<h2>${inline(line.slice(3))}</h2>`);
+            continue;
+          }
+
+          if (line.startsWith("### ")) {
+            flushParagraph();
+            closeLists();
+            html.push(`<h3>${inline(line.slice(4))}</h3>`);
+            continue;
+          }
+
+          if (line.startsWith("- ")) {
+            flushParagraph();
+            if (inOl) {
+              html.push("</ol>");
+              inOl = false;
+            }
+            if (!inUl) {
+              html.push("<ul>");
+              inUl = true;
+            }
+            html.push(`<li>${inline(line.slice(2))}</li>`);
+            continue;
+          }
+
+          if (/^\d+\. /.test(line)) {
+            flushParagraph();
+            if (inUl) {
+              html.push("</ul>");
+              inUl = false;
+            }
+            if (!inOl) {
+              html.push("<ol>");
+              inOl = true;
+            }
+            html.push(`<li>${inline(line.replace(/^\d+\. /, ""))}</li>`);
+            continue;
+          }
+
+          paragraph.push(line.trim());
+        }
+
+        flushParagraph();
+        closeLists();
+        closeTable();
+        if (inCode) html.push("</code></pre>");
+        return html.join("\n");
+      }
+
+      async function loadFile(file) {
+        content.textContent = "Loading...";
+        try {
+          const response = await fetch(file);
+          if (!response.ok) throw new Error(`Could not load ${file}`);
+          content.innerHTML = renderMarkdown(await response.text());
+        } catch (error) {
+          content.innerHTML = `<h1>Could not load notes</h1><p>${escapeHtml(
+            error.message,
+          )}</p><p>Open this page through the local server, not directly as a file.</p>`;
+        }
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          buttons.forEach((item) => item.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+          loadFile(button.dataset.file);
+        });
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const nextTheme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        localStorage.setItem(themeKey, nextTheme);
+        applyTheme(nextTheme);
+      });
+
+      loadFile("CAIRO_STUDY_GUIDE.md");
+    </script>
+  </body>
+</html>
